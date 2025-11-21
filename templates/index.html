@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Fund Onboarding Delay Risk</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <!-- Bootstrap 5 -->
+  <link
+    href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css"
+    rel="stylesheet"
+  />
+
+  <style>
+    :root {
+      --accent: #2563eb;
+      --accent-soft: rgba(37, 99, 235, 0.08);
+      --border-subtle: #e5e7eb;
+      --text-muted: #6b7280;
+      --bg-page: #f5f5f7;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "SF Pro Text",
+        "Segoe UI", sans-serif;
+      background: radial-gradient(circle at top, #ffffff 0, var(--bg-page) 40%, #e5e7eb 100%);
+      color: #111827;
+    }
+
+    .app-shell {
+      max-width: 1120px;
+      margin: 32px auto 40px;
+      padding-inline: 12px;
+    }
+
+    .app-card {
+      border-radius: 24px;
+      background: #ffffff;
+      box-shadow:
+        0 18px 45px rgba(15, 23, 42, 0.08),
+        0 0 0 1px rgba(148, 163, 184, 0.25);
+      padding: 22px 22px 24px;
+      transition:
+        box-shadow 0.25s ease,
+        transform 0.25s ease;
+    }
+
+    .app-card:hover {
+      transform: translateY(-2px);
+      box-shadow:
+        0 24px 60px rgba(15, 23, 42, 0.12),
+        0 0 0 1px rgba(148, 163, 184, 0.3);
+    }
+
+    .brand-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.78rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #ffffff;
+      border: 1px solid rgba(148, 163, 184, 0.6);
+      color: var(--text-muted);
+      box-shadow: 0 8px 18px rgba(148, 163, 184, 0.35);
+    }
+
+    .brand-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: var(--accent);
+    }
+
+    .label-sm {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+    }
+
+    .headline {
+      font-size: 1.3rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      margin-bottom: 0;
+    }
+
+    .subtext {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .pill-tag {
+      font-size: 0.7rem;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.15);
+      color: #374151;
+      border: 1px solid rgba(148, 163, 184, 0.4);
+    }
+
+    .form-label {
+      font-size: 0.82rem;
+      color: #374151;
+      margin-bottom: 4px;
+    }
+
+    .form-control,
+    .form-select {
+      font-size: 0.86rem;
+      border-radius: 999px;
+      border-color: var(--border-subtle);
+      padding-inline: 14px;
+      padding-block: 8px;
+      transition:
+        border-color 0.15s ease,
+        box-shadow 0.15s ease,
+        background-color 0.15s ease,
+        transform 0.12s ease;
+      background-color: #f9fafb;
+    }
+
+    .form-control:hover,
+    .form-select:hover {
+      background-color: #ffffff;
+      transform: translateY(-1px);
+    }
+
+    .form-control:focus,
+    .form-select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.2);
+      background-color: #ffffff;
+    }
+
+    .risk-card {
+      border-radius: 20px;
+      padding: 16px 18px 18px;
+      border: 1px solid rgba(209, 213, 219, 0.9);
+      background: linear-gradient(to bottom right, #f9fafb, #ffffff);
+      box-shadow: 0 10px 30px rgba(148, 163, 184, 0.35);
+      transition:
+        transform 0.2s ease,
+        box-shadow 0.2s ease,
+        border-color 0.2s ease;
+    }
+
+    .risk-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 16px 40px rgba(148, 163, 184, 0.5);
+      border-color: rgba(107, 114, 128, 0.7);
+    }
+
+    .risk-badge {
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+
+    .risk-low {
+      background: rgba(22, 163, 74, 0.08);
+      color: #166534;
+      border: 1px solid rgba(34, 197, 94, 0.4);
+    }
+
+    .risk-medium {
+      background: rgba(217, 119, 6, 0.06);
+      color: #92400e;
+      border: 1px solid rgba(249, 115, 22, 0.4);
+    }
+
+    .risk-high {
+      background: rgba(185, 28, 28, 0.06);
+      color: #b91c1c;
+      border: 1px solid rgba(248, 113, 113, 0.5);
+    }
+
+    .progress {
+      height: 8px;
+      background-color: #e5e7eb;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-bar {
+      background: linear-gradient(to right, #22c55e, #facc15, #ef4444);
+      transition: width 0.35s ease;
+    }
+
+    .footer-note {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    .btn-primary {
+      font-size: 0.9rem;
+      border-radius: 999px;
+      padding-inline: 18px;
+      padding-block: 8px;
+      font-weight: 500;
+      background: linear-gradient(to right, #2563eb, #3b82f6);
+      border: none;
+      box-shadow: 0 14px 30px rgba(37, 99, 235, 0.3);
+      transition:
+        transform 0.16s ease,
+        box-shadow 0.18s ease,
+        filter 0.16s ease;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 17px 40px rgba(37, 99, 235, 0.4);
+      filter: brightness(1.03);
+    }
+
+    .btn-secondary {
+      font-size: 0.85rem;
+      border-radius: 999px;
+      padding-inline: 16px;
+      padding-block: 8px;
+      border-color: rgba(148, 163, 184, 0.9);
+      background-color: #f9fafb;
+      color: #374151;
+      transition:
+        transform 0.16s ease,
+        box-shadow 0.16s ease,
+        background-color 0.16s ease;
+    }
+
+    .btn-secondary:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 10px 24px rgba(148, 163, 184, 0.45);
+      background-color: #ffffff;
+    }
+
+    .small-muted {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    @media (max-width: 768px) {
+      .app-shell {
+        margin: 18px auto 24px;
+      }
+
+      .app-card {
+        padding: 16px 14px 18px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <div class="mb-3">
+      <span class="brand-pill">
+        <span class="brand-dot"></span>
+        Fund Risk Predictor · Prototype
+      </span>
+    </div>
+    <div class="app-card">
+      <div class="row g-4">
+        <!-- LEFT: form -->
+        <div class="col-lg-7 border-end border-light-subtle pe-lg-4">
+          <div class="mb-2">
+            <div class="d-flex justify-content-between align-items-center">
+              <h1 class="headline">Onboarding SLA breach risk</h1>
+              <span class="pill-tag d-none d-md-inline">Live model demo</span>
+            </div>
+            <p class="subtext mt-1">
+              Describe a fund onboarding project. The model estimates how likely it is
+              to breach the agreed SLA so teams can intervene early.
+            </p>
+          </div>
+
+          <form id="predict-form" class="mt-2">
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label class="form-label">Fund type</label>
+                <select class="form-select" id="fund_type">
+                  <option>UCITS</option>
+                  <option>AIF</option>
+                  <option>ETF</option>
+                  <option>PE</option>
+                  <option>RealEstate</option>
+                </select>
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label">Jurisdiction</label>
+                <select class="form-select" id="jurisdiction">
+                  <option>IE</option>
+                  <option>LU</option>
+                  <option>UK</option>
+                  <option>DE</option>
+                </select>
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label">Client segment</label>
+                <select class="form-select" id="client_segment">
+                  <option>Small</option>
+                  <option selected>Medium</option>
+                  <option>Large</option>
+                </select>
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label">Project manager seniority</label>
+                <select class="form-select" id="project_manager_seniority">
+                  <option>Junior</option>
+                  <option selected>Mid</option>
+                  <option>Senior</option>
+                </select>
+              </div>
+
+              <div class="col-md-4">
+                <label class="form-label">Kickoff month</label>
+                <input type="number" class="form-control" id="kickoff_month" value="3" min="1" max="12" />
+              </div>
+
+              <div class="col-md-4">
+                <label class="form-label"># Subfunds</label>
+                <input type="number" class="form-control" id="num_subfunds" value="2" min="0" />
+              </div>
+
+              <div class="col-md-4">
+                <label class="form-label"># Share classes</label>
+                <input type="number" class="form-control" id="num_share_classes" value="5" min="1" />
+              </div>
+
+              <div class="col-md-4">
+                <label class="form-label">Complexity score (1–5)</label>
+                <input type="number" class="form-control" id="complexity_score" value="3" min="1" max="5" />
+              </div>
+
+              <div class="col-md-4">
+                <label class="form-label">KYC items missing</label>
+                <input type="number" class="form-control" id="kyc_missing_count" value="2" min="0" />
+              </div>
+
+              <div class="col-md-4">
+                <label class="form-label">Reg. touchpoints</label>
+                <input type="number" class="form-control" id="num_regulatory_touchpoints" value="2" min="1" />
+              </div>
+
+              <div class="col-md-4">
+                <label class="form-label">Team load (active projects)</label>
+                <input type="number" step="0.1" class="form-control" id="assigned_team_load" value="5" min="1" max="10" />
+              </div>
+
+              <div class="col-md-4">
+                <label class="form-label">Early blockers</label>
+                <input type="number" class="form-control" id="early_blocker_count" value="1" min="0" />
+              </div>
+
+              <div class="col-md-4">
+                <label class="form-label">SLA days</label>
+                <input type="number" class="form-control" id="sla_days" value="45" min="10" />
+              </div>
+            </div>
+
+            <div class="d-flex flex-wrap align-items-center gap-2 gap-md-3 mt-4">
+              <button type="submit" class="btn btn-primary">
+                Run risk prediction
+              </button>
+              <button type="button" id="reset-btn" class="btn btn-secondary">
+                Reset
+              </button>
+              <span id="loading-indicator" class="small-muted d-none">
+                Calculating…
+              </span>
+            </div>
+
+            <p class="footer-note mt-2 mb-0">
+              This is a prototype using synthetic data. In a production setup it would connect
+              to real onboarding systems and reflect live client projects.
+            </p>
+
+            <div id="error-card" class="alert alert-danger mt-3 d-none small"></div>
+          </form>
+        </div>
+
+        <!-- RIGHT: result -->
+        <div class="col-lg-5">
+          <div class="label-sm mb-2">Prediction summary</div>
+          <div id="result-empty" class="small-muted">
+            No prediction yet. Fill the form and click
+            <strong>Run risk prediction</strong>.
+          </div>
+
+          <div id="result-card" class="risk-card d-none mt-1">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <div>
+                <div class="label-sm mb-1">Overall risk</div>
+                <div class="h5 mb-0" id="risk_title">–</div>
+              </div>
+              <span id="risk_badge" class="risk-badge risk-low">–</span>
+            </div>
+
+            <div class="mb-2">
+              <div class="d-flex justify-content-between small mb-1">
+                <span>Probability of breach</span>
+                <span id="breach_probability_text">–</span>
+              </div>
+              <div class="progress">
+                <div
+                  class="progress-bar"
+                  id="breach_progress"
+                  role="progressbar"
+                  style="width: 0%"
+                  aria-valuemin="0"
+                  aria-valuemax="100"
+                ></div>
+              </div>
+            </div>
+
+            <div class="row small mt-3">
+              <div class="col-6">
+                <div class="small-muted">No-breach probability</div>
+                <div id="no_breach_probability_text" class="fw-semibold">–</div>
+              </div>
+              <div class="col-6">
+                <div class="small-muted">SLA & complexity</div>
+                <div id="sla_complexity_text" class="fw-semibold">–</div>
+              </div>
+            </div>
+
+            <hr class="mt-3 mb-2" />
+
+            <div class="small-muted">
+              Use this view to highlight onboarding projects that deserve capacity, escalation
+              or client follow-up before they slip.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const form = document.getElementById("predict-form");
+    const resultCard = document.getElementById("result-card");
+    const resultEmpty = document.getElementById("result-empty");
+    const errorCard = document.getElementById("error-card");
+    const loadingIndicator = document.getElementById("loading-indicator");
+    const resetBtn = document.getElementById("reset-btn");
+
+    function setRiskBadge(prob) {
+      const badge = document.getElementById("risk_badge");
+      badge.classList.remove("risk-low", "risk-medium", "risk-high");
+
+      if (prob >= 0.6) {
+        badge.textContent = "High risk";
+        badge.classList.add("risk-high");
+        document.getElementById("risk_title").textContent = "High delay risk";
+      } else if (prob >= 0.3) {
+        badge.textContent = "Medium risk";
+        badge.classList.add("risk-medium");
+        document.getElementById("risk_title").textContent = "Moderate delay risk";
+      } else {
+        badge.textContent = "Low risk";
+        badge.classList.add("risk-low");
+        document.getElementById("risk_title").textContent = "Low delay risk";
+      }
+    }
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      errorCard.classList.add("d-none");
+      resultCard.classList.add("d-none");
+      loadingIndicator.classList.remove("d-none");
+
+      const payload = {
+        fund_type: document.getElementById("fund_type").value,
+        jurisdiction: document.getElementById("jurisdiction").value,
+        client_segment: document.getElementById("client_segment").value,
+        project_manager_seniority: document.getElementById("project_manager_seniority").value,
+        kickoff_month: Number(document.getElementById("kickoff_month").value),
+        num_subfunds: Number(document.getElementById("num_subfunds").value),
+        num_share_classes: Number(document.getElementById("num_share_classes").value),
+        complexity_score: Number(document.getElementById("complexity_score").value),
+        kyc_missing_count: Number(document.getElementById("kyc_missing_count").value),
+        num_regulatory_touchpoints: Number(document.getElementById("num_regulatory_touchpoints").value),
+        assigned_team_load: Number(document.getElementById("assigned_team_load").value),
+        early_blocker_count: Number(document.getElementById("early_blocker_count").value),
+        sla_days: Number(document.getElementById("sla_days").value)
+      };
+
+      try {
+        const res = await fetch("/predict", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+
+        if (!res.ok) {
+          const text = await res.text();
+          throw new Error(text || "Request failed");
+        }
+
+        const data = await res.json();
+
+        const pBreach = data.breach_probability ?? 0;
+        const pNoBreach = data.no_breach_probability ?? 0;
+
+        setRiskBadge(pBreach);
+
+        document.getElementById("breach_probability_text").innerText =
+          (pBreach * 100).toFixed(1) + "%";
+        document.getElementById("no_breach_probability_text").innerText =
+          (pNoBreach * 100).toFixed(1) + "%";
+
+        document.getElementById("breach_progress").style.width =
+          (pBreach * 100).toFixed(0) + "%";
+
+        const sla = payload.sla_days;
+        const cx = payload.complexity_score;
+        document.getElementById("sla_complexity_text").innerText =
+          `${sla} days SLA · complexity ${cx}/5`;
+
+        resultEmpty.classList.add("d-none");
+        resultCard.classList.remove("d-none");
+      } catch (err) {
+        errorCard.textContent = "Error: " + err.message;
+        errorCard.classList.remove("d-none");
+      } finally {
+        loadingIndicator.classList.add("d-none");
+      }
+    });
+
+    resetBtn.addEventListener("click", () => {
+      form.reset();
+      // restore defaults
+      document.getElementById("client_segment").value = "Medium";
+      document.getElementById("project_manager_seniority").value = "Mid";
+      document.getElementById("kickoff_month").value = 3;
+      document.getElementById("num_subfunds").value = 2;
+      document.getElementById("num_share_classes").value = 5;
+      document.getElementById("complexity_score").value = 3;
+      document.getElementById("kyc_missing_count").value = 2;
+      document.getElementById("num_regulatory_touchpoints").value = 2;
+      document.getElementById("assigned_team_load").value = 5;
+      document.getElementById("early_blocker_count").value = 1;
+      document.getElementById("sla_days").value = 45;
+
+      errorCard.classList.add("d-none");
+      resultCard.classList.add("d-none");
+      resultEmpty.classList.remove("d-none");
+      document.getElementById("breach_progress").style.width = "0%";
+    });
+  </script>
+</body>
+</html>
